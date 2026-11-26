@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VIVE</title>
+  <meta name="description" content="VIVE adapte vos séances de sport à votre cycle menstruel et à votre ressenti du jour : entraînement, récupération, nutrition et bien-être.">
+  <meta name="theme-color" content="#A63F26">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta property="og:title" content="VIVE · Bouger, équilibrer, rayonner">
+  <meta property="og:description" content="Le sport qui s'adapte à votre cycle et à votre ressenti.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-goutte-p" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="currentColor"/></symbol>
+      <symbol id="i-haltere" viewBox="0 0 24 24"><path d="M6.5 7.5v9M17.5 7.5v9M3.5 10v4M20.5 10v4M6.5 12h11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-lotus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 19c-2.6-1.8-3.6-4.6-3-8.5 1.3.6 2.3 1.4 3 2.4.7-1 1.7-1.8 3-2.4.6 3.9-.4 6.7-3 8.5z"/><path d="M12 19c-4 0-7.4-1.6-8.5-4.5 2.2-.6 4.2-.2 6 1"/><path d="M12 19c4 0 7.4-1.6 8.5-4.5-2.2-.6-4.2-.2-6 1"/></g></symbol>
+      <symbol id="i-profil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.8-5.6 7.5-5.6s6.7 2 7.5 5.6" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-horloge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-soleil" viewBox="0 0 24 24"><g stroke="#E9AE3B" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#E9AE3B"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+      <symbol id="i-sourire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#F2BC4C"/><circle cx="9" cy="10" r="1.2" fill="#7A4A12"/><circle cx="15" cy="10" r="1.2" fill="#7A4A12"/><path d="M8.5 14c1.8 2 5.2 2 7 0" fill="none" stroke="#7A4A12" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-lune" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#7C8FD6"/></symbol>
+      <symbol id="i-chaussure" viewBox="0 0 24 24"><path d="M3 16.5c0-3 1-6.5 2.5-8.5l3 1c.8 1.4 2.3 2.2 4 2.2l2.3 1.3c2.7.4 5.2 1.5 6.2 3.2v1.3H3z" fill="currentColor"/><path d="M3 19h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-pomme" viewBox="0 0 24 24"><path d="M12 7.5c-3-2.5-8-1-8 4 0 5 3.8 9 6 9 1 0 1.3-.5 2-.5s1 .5 2 .5c2.2 0 6-4 6-9 0-5-5-6.5-8-4z" fill="currentColor"/><path d="M12 7.5c0-2 .8-3.6 2.8-4.3" fill="none" stroke="#7A8A3E" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-etire" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.5" r="2"/><path d="M14 8l-3 6 5 3v4M11 14l-5 2M14 8l5-3"/></g></symbol>
+      <symbol id="i-feuille" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-avocat" viewBox="0 0 24 24"><path d="M12 3c-2.5 0-4 3-5.2 6.4C5.5 13 5 15 5 16.5 5 19 8 21 12 21s7-2 7-4.5c0-1.5-.5-3.5-1.8-7.1C16 6 14.5 3 12 3z" fill="#9CAB55"/><circle cx="12" cy="15" r="3" fill="#8A5A30"/></symbol>
+      <symbol id="i-eclair" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12h-6z" fill="currentColor"/></symbol>
+      <symbol id="i-cadenas" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6" stroke-linecap="round"/></g></symbol>
+    </defs>
+  </svg>
+
+  <a class="evitement" href="#vue">Aller au contenu</a>
+  <div class="app">
+    <header class="haut">
+      <a href="#/" class="marque-mobile" aria-label="VIVE, accueil"><img src="assets/icon.svg" alt="" width="30" height="30"><span>VIVE</span></a>
+    </header>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#/" class="nav-logo" aria-label="VIVE, accueil"><img src="assets/icon.svg" alt="" width="44" height="44"><span><b>VIVE</b><small>Bouger · Équilibrer · Rayonner</small></span></a>
+      <a href="#/" data-page="accueil"><svg aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></a>
+      <a href="#/cycle" data-page="cycle"><svg aria-hidden="true"><use href="#i-goutte"/></svg><span>Cycle</span></a>
+      <a href="#/seances" data-page="seances"><svg aria-hidden="true"><use href="#i-haltere"/></svg><span>Séances</span></a>
+      <a href="#/bien-etre" data-page="bien-etre"><svg aria-hidden="true"><use href="#i-lotus"/></svg><span>Bien-être</span></a>
+      <a href="#/profil" data-page="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg><span>Profil</span></a>
+    </nav>
+    <main id="vue" tabindex="-1">
+      <noscript><p>VIVE a besoin de JavaScript pour fonctionner.</p></noscript>
+    </main>
+  </div>
+  <dialog id="dlg" class="feuille" aria-label="Check-in du jour"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
