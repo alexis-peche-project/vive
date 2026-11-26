@@ -1,8 +1,8 @@
 // Fonctionnement hors ligne : on garde une copie des fichiers de l'application.
 // Changez VERSION à chaque mise en ligne pour forcer la mise à jour chez les utilisatrices.
-const VERSION = "vive-v1";
-const FICHIERS = ["./", "index.html", "css/style.css", "js/app.js", "js/store.js", "js/moteur.js", "js/contenu.js", "js/demo.js", "js/util.js",
-  "assets/icon.svg", "assets/icon-192.png", "manifest.webmanifest"];
+const VERSION = "vive-v2";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "store.js", "moteur.js", "contenu.js", "demo.js", "util.js",
+  "icon.svg", "icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
