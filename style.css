@@ -108,7 +108,7 @@ main h2 { font-size: 17px; font-weight: 600; }
 .appris { background: var(--energie-pale); border-radius: 14px; padding: 14px; font-size: 14px; }
 
 /* ---------- formulaires ---------- */
-.formulaire { gap: 14px; }
+.formulaire { display: flex; flex-direction: column; gap: 14px; }
 .champ { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; border: 0; padding: 0; margin: 0; min-width: 0; }
 .champ legend { padding: 0; margin-bottom: 6px; }
 .champ small { font-weight: 400; color: var(--texte-2); font-size: 12.5px; }
