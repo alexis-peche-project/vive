@@ -140,7 +140,7 @@ function motDePasse() {
   </form>`);
 }
 function nouveauMdp() {
-  return pageCompte("Nouveau mot de passe", Compte.utilisateur() ? "Choisissez votre nouveau mot de passe." : "Ce lien a expiré. Demandez-en un nouveau.", Compte.utilisateur() ? `<form id="f-nouveau-mdp" class="formulaire">
+  return pageCompte("Nouveau mot de passe", Compte.utilisateur() ? "Choisissez votre nouveau mot de passe." : "Ce lien n'est plus valable. Ouvrez-le dans le navigateur où vous avez fait la demande, ou demandez-en un nouveau.", Compte.utilisateur() ? `<form id="f-nouveau-mdp" class="formulaire">
     <label class="champ">Nouveau mot de passe<input type="password" name="mdp" required minlength="8" autocomplete="new-password"><small>8 caractères minimum</small></label>
     <p class="msg-form" id="msg" role="alert" hidden></p>
     <button class="btn plein" type="submit">Enregistrer</button>
@@ -939,7 +939,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 
 (async () => {
-  const evenement = await Compte.initialiser();
+  vue.innerHTML = `<p class="sous centre" style="padding-top:40px">Chargement…</p>`;
+  let evenement = null;
+  try {
+    // On n'attend jamais plus de 8 secondes la connexion au compte : l'appli s'affiche quoi qu'il arrive
+    evenement = await Promise.race([Compte.initialiser(), new Promise(r => setTimeout(() => r(null), 8000))]);
+  } catch (e) { console.warn(e); }
   if (evenement === "recuperation") { location.hash = "#/nouveau-mdp"; }
   route();
 })();
