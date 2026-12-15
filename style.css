@@ -378,3 +378,11 @@ a.seance-carte:hover .fleche { transform: translateX(3px); }
   .app { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+/* ---------- comptes ---------- */
+.page-compte { max-width: 440px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 18px; padding-top: 24px; }
+.page-compte h1 { font-family: var(--titre); font-weight: 500; font-size: 28px; }
+.marque-compte { display: inline-flex; align-items: center; gap: 10px; align-self: center; font-family: var(--titre); font-size: 22px; letter-spacing: .25em; color: var(--sante); }
+.msg-form { border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.msg-form.erreur { background: var(--sante-pale); color: var(--sante-fonce); }
+.msg-form.ok { background: #E4EFDA; color: #3F5F25; }
