@@ -3,6 +3,7 @@ import { etat, sauver, jour, remplacer, reinitialiser } from "./store.js";
 import { PHASES, SEANCES, TYPES, NUTRITION, RECUP, SYMPTOMES, DOULEURS, HUMEURS, NIVEAUX } from "./contenu.js";
 import * as M from "./moteur.js";
 import { chargerDemo } from "./demo.js";
+import * as Compte from "./compte.js";
 import { aujourdHui, decaler, diffJours, parseIso, iso, fmtLong, fmtCourt, fmtComplet, hFmt, mmss, esc, moyenne, virgule, pad } from "./util.js";
 
 const vue = document.getElementById("vue");
@@ -12,6 +13,7 @@ let lecteur = null, respiration = null;
 const SALUT = ["Journée récupération, prenez soin de vous", "On y va en douceur aujourd'hui", "Une bonne journée pour bouger", "Belle énergie aujourd'hui !"];
 const STATUT = ["Rouge : repos ou récupération", "Orange : séance allégée", "Vert : séance normale", "Vert : prête pour une séance exigeante"];
 const SPORTS = { mixte: "Un peu de tout", course: "Course à pied", renfo: "Renforcement", yoga: "Yoga", cardio: "Cardio" };
+const PUBLIQUES = ["bienvenue", "connexion", "mot-de-passe", "nouveau-mdp"];
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const ico = (id, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const seanceParId = id => SEANCES.find(s => s.id === id);
@@ -19,13 +21,14 @@ const seanceParId = id => SEANCES.find(s => s.id === id);
 /* ================= routage ================= */
 function route(garderScroll = false) {
   const [page = "", param] = location.hash.replace(/^#\/?/, "").split("/");
-  if (!etat.profil && page !== "bienvenue") { location.replace("#/bienvenue"); return; }
-  if (etat.profil && page === "bienvenue") { location.replace("#/"); return; }
+  const publique = PUBLIQUES.includes(page);
+  if (!etat.profil && !publique) { location.replace("#/bienvenue"); return; }
+  if (etat.profil && (page === "bienvenue" || (page === "connexion" && Compte.utilisateur()))) { location.replace("#/"); return; }
   if (lecteur && page !== "seance") arreterLecteur();
   if (respiration) arreterRespiration();
-  const vues = { "": accueil, bienvenue, cycle, seances, seance: () => seance(param), "bien-etre": () => bienEtre(param || "hydratation"), profil, resume };
+  const vues = { "": accueil, bienvenue, connexion, "mot-de-passe": motDePasse, "nouveau-mdp": nouveauMdp, compte: creerCompte, cycle, seances, seance: () => seance(param), "bien-etre": () => bienEtre(param || "hydratation"), profil, resume };
   const y = window.scrollY;
-  document.body.dataset.page = page || "accueil";
+  document.body.dataset.page = publique ? "bienvenue" : (page || "accueil");
   vue.innerHTML = (vues[page] || accueil)();
   document.querySelectorAll(".nav a[data-page]").forEach(a => a.setAttribute("aria-current", a.dataset.page === ({ seance: "seances", resume: "profil" }[page] || page || "accueil") ? "page" : "false"));
   document.title = { "": "VIVE", cycle: "Mon cycle · VIVE", seances: "Séances · VIVE", seance: "Séance · VIVE", "bien-etre": "Bien-être · VIVE", profil: "Profil · VIVE", resume: "Résumé médical · VIVE", bienvenue: "Bienvenue · VIVE" }[page] || "VIVE";
@@ -68,6 +71,7 @@ const litres = v => virgule(v * 0.25, 2) + " L";
 /* ================= bienvenue ================= */
 function bienvenue() {
   const auj = aujourdHui();
+  const avecCompte = Compte.actif() && !Compte.utilisateur();
   return `<section class="bienvenue">
     <div class="intro">
       ${logoSvg("logo-grand")}
@@ -79,7 +83,10 @@ function bienvenue() {
     </div>
     <form class="carte formulaire" id="f-bienvenue">
       <h2>Créons votre profil</h2>
-      <p class="sous">Deux minutes. Vos données restent sur cet appareil.</p>
+      <p class="sous">${Compte.actif() ? "Deux minutes. Vos données sont sauvegardées dans votre compte et restent privées." : "Deux minutes. Vos données restent sur cet appareil."}</p>
+      ${avecCompte ? `<p class="sous">Déjà un compte ? <a class="lien" href="#/connexion">Se connecter</a></p>
+      <label class="champ">Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
+      <label class="champ">Mot de passe<input type="password" name="mdp" required minlength="8" autocomplete="new-password"><small>8 caractères minimum</small></label>` : ""}
       <label class="champ">Votre prénom<input name="prenom" required maxlength="30" autocomplete="given-name"></label>
       <label class="champ">Votre sport principal
         <select name="sport">${Object.entries(SPORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
@@ -93,12 +100,68 @@ function bienvenue() {
           <label class="champ">Durée des règles (jours)<input type="number" name="regles" min="2" max="9" value="5" required></label>
         </div>
       </div>
-      <button class="btn plein" type="submit">Commencer ${ico("i-chev", "ico mini")}</button>
-      <button class="btn clair plein" type="button" data-action="demo">Explorer avec des données de démonstration</button>
+      <p class="msg-form" id="msg" role="alert" hidden></p>
+      <button class="btn plein" type="submit">${avecCompte ? "Créer mon compte" : "Commencer"} ${ico("i-chev", "ico mini")}</button>
+      <button class="btn clair plein" type="button" data-action="demo">Explorer sans compte, avec des données de démonstration</button>
       <p class="mention">VIVE donne des conseils de sport et de bien-être. Elle ne remplace pas l'avis d'un professionnel de santé.</p>
     </form>
   </section>`;
 }
+
+/* ================= pages de compte ================= */
+function pageCompte(titre, sous, form) {
+  return `<section class="page-compte">
+    <a href="#/" class="marque-compte" aria-label="VIVE">${logoSvg("logo-petit")}<span>VIVE</span></a>
+    <div class="carte formulaire">
+      <h1>${titre}</h1>
+      ${sous ? `<p class="sous">${sous}</p>` : ""}
+      ${Compte.actif() ? form : `<p class="alerte info">Les comptes ne sont pas encore activés sur ce site. <a class="lien" href="#/bienvenue">Continuer sans compte</a></p>`}
+    </div>
+  </section>`;
+}
+const champsCompte = (nouveau) => `<label class="champ">Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
+  <label class="champ">Mot de passe<input type="password" name="mdp" required ${nouveau ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'}>${nouveau ? "<small>8 caractères minimum</small>" : ""}</label>
+  <p class="msg-form" id="msg" role="alert" hidden></p>`;
+
+function connexion() {
+  return pageCompte("Se connecter", "Retrouvez votre profil et votre historique sur cet appareil.", `<form id="f-connexion" class="formulaire">
+    ${champsCompte(false)}
+    <button class="btn plein" type="submit">Se connecter</button>
+    <a class="lien" href="#/mot-de-passe">Mot de passe oublié ?</a>
+    <p class="sous">Pas encore de compte ? <a class="lien" href="#/${etat.profil ? "compte" : "bienvenue"}">Créer un compte</a></p>
+  </form>`);
+}
+function motDePasse() {
+  return pageCompte("Mot de passe oublié", "Indiquez votre e-mail : vous recevrez un lien pour choisir un nouveau mot de passe.", `<form id="f-oubli" class="formulaire">
+    <label class="champ">Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
+    <p class="msg-form" id="msg" role="alert" hidden></p>
+    <button class="btn plein" type="submit">Recevoir le lien</button>
+    <a class="lien" href="#/connexion">Retour à la connexion</a>
+  </form>`);
+}
+function nouveauMdp() {
+  return pageCompte("Nouveau mot de passe", Compte.utilisateur() ? "Choisissez votre nouveau mot de passe." : "Ce lien a expiré. Demandez-en un nouveau.", Compte.utilisateur() ? `<form id="f-nouveau-mdp" class="formulaire">
+    <label class="champ">Nouveau mot de passe<input type="password" name="mdp" required minlength="8" autocomplete="new-password"><small>8 caractères minimum</small></label>
+    <p class="msg-form" id="msg" role="alert" hidden></p>
+    <button class="btn plein" type="submit">Enregistrer</button>
+  </form>` : `<a class="btn plein" href="#/mot-de-passe">Recevoir un nouveau lien</a>`);
+}
+function creerCompte() {
+  return pageCompte("Sauvegarder mon profil", "Créez un compte pour retrouver vos données sur tous vos appareils. Votre historique actuel sera conservé.", Compte.utilisateur() ? `<p class="sous">Vous êtes déjà connectée.</p><a class="btn plein" href="#/profil">Retour au profil</a>` : `<form id="f-compte" class="formulaire">
+    ${champsCompte(true)}
+    <button class="btn plein" type="submit">Créer mon compte</button>
+    <p class="sous">Déjà un compte ? <a class="lien" href="#/connexion">Se connecter</a> (les données du compte remplaceront celles de cet appareil)</p>
+  </form>`);
+}
+
+function message(texte, type = "erreur") {
+  const el = document.getElementById("msg"); if (!el) return;
+  el.hidden = !texte; el.textContent = texte || ""; el.className = "msg-form " + type;
+}
+function occupe(form, oui) { form.querySelectorAll("button[type=submit]").forEach(b => { b.disabled = oui; }); }
+
+const LIBELLE_SYNCHRO = { local: "Non connectée", attente: "Enregistrement en cours…", ok: "Données sauvegardées", erreur: "Sauvegarde en ligne impossible pour le moment, vos données restent sur l'appareil" };
+window.addEventListener("vive-synchro", e => { const el = document.getElementById("statut-synchro"); if (el) el.textContent = LIBELLE_SYNCHRO[e.detail] || ""; });
 
 /* ================= accueil ================= */
 function accueil() {
@@ -607,11 +670,15 @@ function profil() {
       </form>
       <div class="carte">
         <h2 class="petit-titre">${ico("i-cadenas", "ico mini")} Mes données</h2>
-        <p class="sous">Vos données restent dans ce navigateur, sur cet appareil. Elles ne sont envoyées à personne. Pensez à les exporter pour les sauvegarder ou changer d'appareil.</p>
+        ${Compte.utilisateur() ? `<p class="sous">Connectée avec <b>${esc(Compte.utilisateur().email)}</b>.<br><span id="statut-synchro">${LIBELLE_SYNCHRO[Compte.etatSynchro()]}</span></p>
+          <button class="btn clair plein" type="button" data-action="deconnecter">Se déconnecter</button>`
+        : Compte.actif() && !p.demo ? `<p class="sous">Vos données sont pour l'instant seulement sur cet appareil. Créez un compte pour les sauvegarder et les retrouver partout.</p>
+          <div class="duo"><a class="btn" href="#/compte">Créer un compte</a><a class="btn clair" href="#/connexion">Se connecter</a></div>`
+        : `<p class="sous">Vos données restent dans ce navigateur, sur cet appareil. Elles ne sont envoyées à personne. Pensez à les exporter pour les sauvegarder ou changer d'appareil.</p>`}
         <div class="duo"><button class="btn clair" type="button" data-action="exporter">Exporter</button><button class="btn clair" type="button" data-action="importer">Importer</button></div>
         <input type="file" id="fichier-import" accept="application/json,.json" hidden>
         <a class="btn clair plein" href="#/resume">${ico("i-doc", "ico mini")} Résumé pour mon médecin</a>
-        ${ui.confirmer ? `<div class="alerte alerte-forte"><b>Tout effacer ?</b> Profil, cycles, check-ins et séances seront supprimés de cet appareil.<div class="duo"><button class="btn clair" type="button" data-action="effacer-non">Annuler</button><button class="btn" type="button" data-action="effacer-oui">Effacer</button></div></div>`
+        ${ui.confirmer ? `<div class="alerte alerte-forte"><b>Tout effacer ?</b> Profil, cycles, check-ins et séances seront supprimés de cet appareil${Compte.utilisateur() ? " et de votre compte" : ""}.<div class="duo"><button class="btn clair" type="button" data-action="effacer-non">Annuler</button><button class="btn" type="button" data-action="effacer-oui">Effacer</button></div></div>`
           : `<button class="lien rouge" type="button" data-action="effacer">Effacer toutes mes données</button>`}
       </div>
       <p class="mention">VIVE n'est pas un dispositif médical. Les phases du cycle sont des estimations et ne doivent pas servir de contraception.</p>
@@ -742,7 +809,13 @@ const actions = {
   importer: () => document.getElementById("fichier-import").click(),
   effacer: () => { ui.confirmer = true; rendre(); },
   "effacer-non": () => { ui.confirmer = false; rendre(); },
-  "effacer-oui": () => { ui.confirmer = false; reinitialiser(); location.hash = "#/bienvenue"; toast("Données effacées"); },
+  "effacer-oui": async () => {
+    ui.confirmer = false;
+    const r = await Compte.supprimerDonneesEnLigne();
+    if (r.erreur) { toast(r.erreur); rendre(); return; }
+    reinitialiser(true); location.hash = "#/bienvenue"; toast("Données effacées");
+  },
+  deconnecter: async () => { await Compte.deconnecter(); location.hash = "#/bienvenue"; toast("Vous êtes déconnectée"); },
   demo: () => { chargerDemo(); location.hash = "#/"; toast("Données de démonstration chargées"); },
   "quitter-demo": () => { reinitialiser(); location.hash = "#/bienvenue"; },
   imprimer: () => window.print()
@@ -755,20 +828,65 @@ document.addEventListener("click", e => {
   if (f) { e.preventDefault(); f(b); }
 });
 
-document.addEventListener("submit", e => {
+document.addEventListener("submit", async e => {
   const f = e.target;
   if (f.id === "f-checkin") { e.preventDefault(); enregistrerCheckin(f); }
   if (f.id === "f-bienvenue") {
     e.preventDefault();
     const d = new FormData(f), auj = aujourdHui();
     const contraception = d.get("contraception") === "oui";
+    let confirmation = false;
+    if (d.get("email")) {
+      occupe(f, true); message("");
+      const r = await Compte.inscrire(d.get("email").trim(), d.get("mdp"));
+      occupe(f, false);
+      if (r.erreur) { message(r.erreur); return; }
+      confirmation = r.confirmation;
+    }
     remplacer({
       profil: { prenom: d.get("prenom").trim(), sport: d.get("sport"), contraception,
         cycle: +d.get("cycle") || 28, regles: +d.get("regles") || 5, objectif: "", eau: 2000, seancesSemaine: 3, depuis: auj },
       regles: !contraception && d.get("derniere") ? [d.get("derniere")] : []
     });
     location.hash = "#/";
-    toast(`Bienvenue ${etat.profil.prenom} !`);
+    toast(confirmation ? "Compte créé : confirmez votre e-mail, puis connectez-vous pour sauvegarder en ligne" : `Bienvenue ${etat.profil.prenom} !`);
+  }
+  if (f.id === "f-connexion") {
+    e.preventDefault();
+    const d = new FormData(f);
+    occupe(f, true); message("");
+    const r = await Compte.connecter(d.get("email").trim(), d.get("mdp"));
+    occupe(f, false);
+    if (r.erreur) { message(r.erreur); return; }
+    location.hash = etat.profil ? "#/" : "#/bienvenue";
+    toast(etat.profil ? `Bon retour ${etat.profil.prenom} !` : "Connectée. Créons votre profil.");
+    rendre();
+  }
+  if (f.id === "f-compte") {
+    e.preventDefault();
+    const d = new FormData(f);
+    occupe(f, true); message("");
+    const r = await Compte.inscrire(d.get("email").trim(), d.get("mdp"));
+    occupe(f, false);
+    if (r.erreur) { message(r.erreur); return; }
+    if (r.confirmation) { message("Compte créé. Cliquez sur le lien reçu par e-mail, puis connectez-vous : votre historique sera sauvegardé.", "ok"); return; }
+    await Compte.envoyer();
+    location.hash = "#/profil"; toast("Compte créé, données sauvegardées");
+  }
+  if (f.id === "f-oubli") {
+    e.preventDefault();
+    occupe(f, true);
+    const r = await Compte.motDePasseOublie(new FormData(f).get("email").trim());
+    occupe(f, false);
+    message(r.erreur || "Si un compte existe avec cette adresse, un e-mail vient d'être envoyé.", r.erreur ? "erreur" : "ok");
+  }
+  if (f.id === "f-nouveau-mdp") {
+    e.preventDefault();
+    occupe(f, true);
+    const r = await Compte.changerMotDePasse(new FormData(f).get("mdp"));
+    occupe(f, false);
+    if (r.erreur) { message(r.erreur); return; }
+    location.hash = etat.profil ? "#/" : "#/bienvenue"; toast("Mot de passe modifié");
   }
   if (f.id === "f-reglages") {
     e.preventDefault();
@@ -820,4 +938,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-route();
+(async () => {
+  const evenement = await Compte.initialiser();
+  if (evenement === "recuperation") { location.hash = "#/nouveau-mdp"; }
+  route();
+})();
