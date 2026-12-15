@@ -1,7 +1,7 @@
 // Fonctionnement hors ligne : on garde une copie des fichiers de l'application.
 // Changez VERSION à chaque mise en ligne pour forcer la mise à jour chez les utilisatrices.
-const VERSION = "vive-v2";
-const FICHIERS = ["./", "index.html", "style.css", "app.js", "store.js", "moteur.js", "contenu.js", "demo.js", "util.js",
+const VERSION = "vive-v3";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "store.js", "moteur.js", "contenu.js", "demo.js", "util.js", "compte.js", "config.js",
   "icon.svg", "icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", e => {
@@ -13,6 +13,9 @@ self.addEventListener("activate", e => {
 // Réseau d'abord, copie locale si hors ligne
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  // On ne touche qu'aux fichiers du site et aux polices (jamais aux échanges avec Supabase)
+  if (url.origin !== location.origin && !url.hostname.startsWith("fonts.g")) return;
   e.respondWith(
     fetch(e.request).then(rep => {
       if (rep.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes("fonts.g"))) {
