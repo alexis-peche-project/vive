@@ -19,19 +19,24 @@ function charger() {
 
 export const etat = charger();
 
-export function sauver() {
+// Fonction appelée après chaque enregistrement (synchronisation en ligne, voir compte.js)
+let surSauvegarde = null;
+export const definirSynchro = f => { surSauvegarde = f; };
+
+export function sauver(silencieux = false) {
   try { localStorage.setItem(CLE, JSON.stringify(etat)); }
   catch (e) { console.warn("Enregistrement impossible", e); }
+  if (!silencieux && surSauvegarde) surSauvegarde();
 }
 
 export function jour(date) {
   return etat.jours[date] || (etat.jours[date] = {});
 }
 
-export function remplacer(d) {
+export function remplacer(d, silencieux = false) {
   Object.keys(etat).forEach(k => delete etat[k]);
   Object.assign(etat, defaut(), d);
-  sauver();
+  sauver(silencieux);
 }
 
-export const reinitialiser = () => remplacer(defaut());
+export const reinitialiser = (silencieux = false) => remplacer(defaut(), silencieux);
