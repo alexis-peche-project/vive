@@ -67,12 +67,16 @@ const MESSAGES = [
   [/email not confirmed/i, "Confirmez d'abord votre adresse avec le lien reçu par e-mail."],
   [/password.*(at least|characters)|weak password/i, "Mot de passe trop court ou trop simple : 8 caractères minimum."],
   [/rate limit|too many|security purposes/i, "Trop de tentatives. Réessayez dans quelques minutes."],
+  [/not authorized|email address .* is invalid/i, "L'envoi d'e-mails n'est pas encore activé pour cette adresse. Contactez l'équipe VIVE."],
   [/invalid.*email|unable to validate email/i, "Adresse e-mail invalide."],
   [/failed to fetch|network/i, "Connexion impossible. Vérifiez votre réseau."]
 ];
 const traduire = e => (MESSAGES.find(([r]) => r.test(e?.message || "")) || [null, "Une erreur est survenue : " + (e?.message || "inconnue")])[1];
 
+const MDP_COURT = { erreur: "Mot de passe trop court : 8 caractères minimum." };
+
 export async function inscrire(email, motDePasse) {
+  if ((motDePasse || "").length < 8) return MDP_COURT;
   const { data, error } = await sb.auth.signUp({ email, password: motDePasse, options: { emailRedirectTo: urlRetour() } });
   if (error) return { erreur: traduire(error) };
   // Supabase renvoie un compte sans identités si l'e-mail est déjà utilisé (protection anti-énumération)
@@ -102,6 +106,7 @@ export async function motDePasseOublie(email) {
 }
 
 export async function changerMotDePasse(motDePasse) {
+  if ((motDePasse || "").length < 8) return MDP_COURT;
   const { error } = await sb.auth.updateUser({ password: motDePasse });
   return error ? { erreur: traduire(error) } : {};
 }
