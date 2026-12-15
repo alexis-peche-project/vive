@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : on garde une copie des fichiers de l'application.
 // Changez VERSION à chaque mise en ligne pour forcer la mise à jour chez les utilisatrices.
-const VERSION = "vive-v3";
+const VERSION = "vive-v4";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "store.js", "moteur.js", "contenu.js", "demo.js", "util.js", "compte.js", "config.js",
   "icon.svg", "icon-192.png", "manifest.webmanifest"];
 
